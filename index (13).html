@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Praksisplan Apotekpraksis - Fullstendig oversikt</title>
+  <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #0f766e;
+      --secondary: #14b8a6;
+      --accent: #2dd4bf;
+      --red: #e75c6e;
+      --blue: #4878d9;
+      --purple: #8b5dcf;
+      --gold: #d9a548;
+      --green: #10b981;
+      --bg: #f0fdfa;
+      --bg-card: #ffffff;
+      --text: #134e4a;
+      --text-muted: #6b7280;
+      --border: #ccfbf1;
+      --shadow: rgba(15, 118, 110, 0.1);
+      --shadow-lg: rgba(15, 118, 110, 0.15);
+    }
+
+    /* ===================== DARK MODE ===================== */
+    body.dark-mode {
+      --bg: #0a0e1a;
+      --bg-card: #131829;
+      --text: #e8eaf5;
+      --text-muted: #9ca3af;
+      --border: #1e2337;
+      --shadow: rgba(0, 0, 0, 0.3);
+      --shadow-lg: rgba(0, 0, 0, 0.4);
+      --primary: #14b8a6;
+      --secondary: #06b6d4;
+    }
+
+    body.dark-mode {
+      background: linear-gradient(135deg, #0a0e1a 0%, #0f1219 100%);
+    }
+
+    body.dark-mode .top-nav {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border-bottom: 1px solid var(--border);
+    }
+
+    body.dark-mode .module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    body.dark-mode .hero-header {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(6, 182, 212, 0.1));
+    }
+
+    body.dark-mode .search-input {
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    body.dark-mode .overall-progress,
+    body.dark-mode .timeline {
+      background: var(--bg-card);
+    }
+
+    body.dark-mode .quick-link-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    body.dark-mode .sticky-footer {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+    }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: linear-gradient(135deg, var(--bg) 0%, #f0f9ff 100%);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* Navigation */
+    .top-nav {
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .nav-brand {
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .nav-link.active {
+      background: white;
+      color: #0f766e;
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Header */
+    .hero-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding: 3rem 2rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 24px;
+      box-shadow: 0 8px 32px var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="2" fill="white" opacity="0.1"/></svg>');
+      background-size: 50px 50px;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-header h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 600;
+      margin-bottom: 2rem;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1.5rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .hero-stat-value {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: white;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .hero-stat-label {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Overall Progress */
+    .overall-progress {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 2.5rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 4px 20px var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    .progress-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .overall-progress-bar {
+      height: 24px;
+      background: var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+      margin-bottom: 1rem;
+    }
+
+    .overall-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+      border-radius: 16px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .overall-progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      right: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .progress-percentage {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Module Grid */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .module-card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 4px 20px var(--shadow-lg);
+      border: 2px solid var(--border);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--module-color), var(--module-color-light));
+    }
+
+    .module-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px var(--shadow-lg);
+      border-color: var(--module-color);
+    }
+
+    .module-card.del1 { --module-color: var(--red); --module-color-light: #f87171; }
+    .module-card.del2 { --module-color: var(--blue); --module-color-light: #60a5fa; }
+    .module-card.del3 { --module-color: var(--purple); --module-color-light: #a78bfa; }
+    .module-card.del4 { --module-color: var(--primary); --module-color-light: var(--secondary); }
+    .module-card.del5 { --module-color: var(--gold); --module-color-light: #fbbf24; }
+    .module-card.gantt { --module-color: #0f766e; --module-color-light: #14b8a6; }
+
+    .module-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+
+    .module-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--module-color), var(--module-color-light));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .module-badge {
+      background: rgba(0, 0, 0, 0.05);
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .module-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .module-description {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .module-progress {
+      margin-bottom: 1rem;
+    }
+
+    .module-progress-bar {
+      height: 12px;
+      background: rgba(0, 0, 0, 0.05);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .module-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--module-color), var(--module-color-light));
+      border-radius: 8px;
+      transition: width 0.6s ease;
+    }
+
+    .module-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .module-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(135deg, var(--module-color), var(--module-color-light));
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      margin-top: 1rem;
+    }
+
+    .module-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Quick Links */
+    .quick-links {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 4px 20px var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    .quick-links-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .quick-link-btn {
+      padding: 1rem;
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.05), rgba(20, 184, 166, 0.05));
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .quick-link-btn:hover {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    /* Timeline */
+    .timeline {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 4px 20px var(--shadow-lg);
+      border: 1px solid var(--border);
+      margin-top: 2.5rem;
+    }
+
+    .timeline-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .timeline-periods {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 0.5rem;
+    }
+
+    .period-block {
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.1), rgba(20, 184, 166, 0.1));
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .period-block:hover {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border-color: var(--primary);
+      transform: scale(1.05);
+    }
+
+    .period-number {
+      font-size: 1.2rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .period-weeks {
+      font-size: 0.7rem;
+      opacity: 0.8;
+    }
+
+    @media (max-width: 768px) {
+      .nav-container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .nav-links {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.25rem;
+      }
+      .nav-link {
+        text-align: center;
+        padding: 0.5rem 0.25rem;
+        font-size: 0.75rem;
+      }
+      .container {
+        padding: 1rem;
+      }
+
+      .hero-header h1 {
+        font-size: 2rem;
+      }
+
+      .modules-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .timeline-periods {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .hero-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Dark Mode Toggle - Footer Right */
+    .theme-toggle {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 10000;
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      border: none;
+      border-radius: 50%;
+      width: 56px;
+      height: 56px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(15, 118, 110, 0.3);
+      transition: all 0.3s ease;
+      user-select: none;
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 6px 20px rgba(15, 118, 110, 0.4);
+    }
+
+    .theme-toggle:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+
+    .theme-toggle-icon {
+      font-size: 1.5rem;
+      transition: transform 0.3s ease;
+      line-height: 1;
+    }
+
+    .theme-toggle:hover .theme-toggle-icon {
+      transform: rotate(20deg);
+    }
+
+    .theme-toggle-text {
+      display: none;
+    }
+
+    /* Dark mode styling */
+    body.dark-mode .theme-toggle {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    body.dark-mode .theme-toggle:hover {
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Tablet & Mobile */
+    @media (max-width: 1024px) {
+      .theme-toggle {
+        width: 50px;
+        height: 50px;
+      }
+      
+      .theme-toggle-icon {
+        font-size: 1.3rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .theme-toggle {
+        width: 48px;
+        height: 48px;
+        bottom: 0.75rem;
+        right: 0.75rem;
+      }
+      
+      .theme-toggle-icon {
+        font-size: 1.2rem;
+      }
+    }
+
+    /* Sticky Footer */
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      padding: 0.75rem 2rem;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+      z-index: 999;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .vitusapotek-logo {
+      height: 35px;
+      width: auto;
+      background: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .footer-text {
+      color: white;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    body {
+      padding-bottom: 75px;
+    }
+
+    @media (max-width: 768px) {
+      .sticky-footer {
+        padding: 0.6rem 1rem;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      
+      .vitusapotek-logo {
+        height: 28px;
+      }
+      
+      .footer-text {
+        font-size: 0.85rem;
+      }
+      
+      body {
+        padding-bottom: 100px;
+      }
+    }
+
+
+        /* Countdown Widget */
+    .countdown-widget {
+      position: fixed;
+      top: 80px;
+      right: 2rem;
+      z-index: 999;
+      background: linear-gradient(135deg, #10b981, #14b8a6);
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      min-width: 140px;
+      text-align: center;
+      color: white;
+      transition: background 0.3s ease;
+    }
+
+    .countdown-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+      opacity: 0.95;
+    }
+
+    .countdown-number {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    .countdown-text {
+      font-size: 0.75rem;
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    .countdown-date {
+      font-size: 0.65rem;
+      margin-top: 4px;
+      opacity: 0.8;
+    }
+
+    /* Tablet: Smaller, compact version */
+    @media (max-width: 1024px) and (min-width: 769px) {
+      .countdown-widget {
+        top: 70px;
+        right: 1rem;
+        min-width: 110px;
+        padding: 8px 12px;
+      }
+      
+      .countdown-label {
+        font-size: 0.6rem;
+      }
+      
+      .countdown-number {
+        font-size: 1.5rem;
+      }
+      
+      .countdown-text {
+        font-size: 0.65rem;
+      }
+      
+      .countdown-date {
+        font-size: 0.6rem;
+      }
+    }
+    
+    /* Mobile: Hide completely */
+    @media (max-width: 768px) {
+      .countdown-widget {
+        display: none;
+      }
+    }
+      
+      .countdown-number {
+        font-size: 28px;
+      }
+      
+      .countdown-icon {
+        font-size: 24px;
+      }
+    }
+
+    /* Toast Notifications */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      right: 24px;
+      z-index: 10000;
+      background: linear-gradient(135deg, #10b981, #14b8a6);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 14px 24px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: all;
+    }
+
+    .toast.error {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
+    }
+
+    .toast-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    @media (max-width: 768px) {
+      .toast {
+        bottom: 110px;
+        right: 16px;
+        left: 16px;
+        padding: 12px 20px;
+        font-size: 13px;
+      }
+    }
+
+    /* ===================== HERO DASHBOARD (Your Design) ===================== */
+    .hero-dashboard {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      margin-top: 2rem;
+      padding: 2rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+    }
+
+    /* Progress Ring (Left) */
+    .hero-ring {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      flex-shrink: 0;
+    }
+
+    .hero-ring-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .hero-ring-percent {
+      font-size: 3rem;
+      font-weight: 800;
+      color: white;
+      line-height: 1;
+    }
+
+    .hero-ring-label {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-top: 4px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    /* Right side container (Bars + Cards) */
+    .hero-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Progress Bars (Top half) */
+    .hero-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .hero-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .bar-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      min-width: 50px;
+      text-align: right;
+    }
+
+    .bar-track {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .hero-bar {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .bar-percent {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.8);
+      min-width: 40px;
+      text-align: left;
+    }
+
+    /* Stats Cards (Bottom half) - 4x1 Grid */
+    .hero-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      flex: 1;
+    }
+
+    .hero-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-card-value {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: white;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-card-label {
+      font-size: 0.65rem;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .hero-dashboard {
+        gap: 2rem;
+      }
+
+      .hero-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero-card-value {
+        font-size: 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-dashboard {
+        flex-direction: column;
+        padding: 1.5rem;
+        gap: 1.5rem;
+      }
+
+      .hero-ring {
+        width: 140px;
+        height: 140px;
+      }
+
+      .hero-ring-percent {
+        font-size: 2.5rem;
+      }
+
+      .hero-right {
+        width: 100%;
+      }
+
+      .hero-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero-card-value {
+        font-size: 1.75rem;
+      }
+    }
+
+    /* ===================== DARK MODE TOGGLE ===================== */
+    P0px;
+      right: 2rem;
+      z-index: 1001;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 50px;
+      padding: 8px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: 0 4px 12px var(--shadow);
+      transition: all 0.3s ease;
+      user-select: none;
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px var(--shadow-lg);
+    }
+
+    .theme-toggle-icon {
+      font-size: 1.2rem;
+      transition: transform 0.3s ease;
+    }
+
+    .theme-toggle:hover .theme-toggle-icon {
+      transform: rotate(20deg);
+    }
+
+        /* Tablet: Horizontal layout, side by side */
+    @media (max-width: 1024px) and (min-width: 769px) {
+      .countdown-widget {
+        top: 10px;
+        right: 180px;
+        min-width: 100px;
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
+      
+      .countdown-label {
+        font-size: 0.55rem;
+        margin-bottom: 2px;
+      }
+      
+      .countdown-number {
+        font-size: 1.3rem;
+      }
+      
+      .countdown-text {
+        font-size: 0.6rem;
+        margin-top: 2px;
+      }
+      
+      .countdown-date {
+        font-size: 0.55rem;
+        margin-top: 2px;
+      }
+    }
+      
+      .theme-toggle-icon {
+        font-size: 1rem;
+      }
+    }
+    
+    /* Mobile: Bottom right, icon only */
+    @media (max-width: 768px) {
+      .theme-toggle {
+        top: auto;
+        bottom: 120px;
+        right: 1rem;
+        padding: 10px 14px;
+      }
+      
+      .theme-toggle-text {
+        display: none;
+      }
+    }
+
+  </style>
+
+  <!-- Supabase Configuration -->
+  <script>
+    const SUPABASE_URL = 'https://gkfgdtxxcnryztllhzlh.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdrZmdkdHh4Y25yeXp0bGxoemxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyNDI5MzgsImV4cCI6MjA4NzgxODkzOH0.mioTmWUvU8004rdef67gimpfs7ivypnZhBaAar_IBoc';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    
+    // Retry configuration
+    const RETRY_DELAYS = [5000, 10000, 30000, 60000]; // 5s, 10s, 30s, 1min
+    const MAX_AUTO_RETRIES = 10; // Max automatiske forsøk per session
+    let autoRetryAttempt = 0;
+    let retryTimeoutId = null;
+    let isSupabaseOnline = true;
+    let hasPendingChanges = false;
+
+    // Test Supabase connection
+    async function testSupabaseConnection() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('praksisplan_data')
+          .select('key')
+          .limit(1);
+        
+        if (!error) {
+          if (!isSupabaseOnline) {
+            console.log('✅ Supabase tilkobling gjenopprettet!');
+            isSupabaseOnline = true;
+            autoRetryAttempt = 0; // Reset counter når tilkobling er tilbake
+            
+            // Sync any pending localStorage data
+            if (hasPendingChanges) {
+              syncLocalDataToSupabase();
+            }
+          }
+          return true;
+        }
+        throw error;
+      } catch (error) {
+        if (isSupabaseOnline) {
+          console.warn('⚠️ Supabase utilgjengelig, bruker localStorage');
+        }
+        isSupabaseOnline = false;
+        scheduleAutoRetry();
+        return false;
+      }
+    }
+
+    // Schedule automatic retry with exponential backoff (max 10 forsøk)
+    function scheduleAutoRetry() {
+      // Ikke schedule hvis vi allerede har et forsøk pågående
+      if (retryTimeoutId) return;
+      
+      // Stopp automatiske forsøk etter MAX_AUTO_RETRIES
+      if (autoRetryAttempt >= MAX_AUTO_RETRIES) {
+        console.log(`⏸️ Automatiske forsøk stoppet (${MAX_AUTO_RETRIES}/${MAX_AUTO_RETRIES})`);
+        console.log('💡 Vil prøve igjen ved neste dataendring eller side-refresh');
+        return;
+      }
+      
+      const delay = RETRY_DELAYS[Math.min(autoRetryAttempt, RETRY_DELAYS.length - 1)];
+      console.log(`🔄 Auto-retry ${autoRetryAttempt + 1}/${MAX_AUTO_RETRIES} om ${delay/1000} sekunder...`);
+      
+      retryTimeoutId = setTimeout(async () => {
+        retryTimeoutId = null;
+        autoRetryAttempt++;
+        await testSupabaseConnection();
+      }, delay);
+    }
+
+    // Retry on data change (triggered by user action)
+    async function retryOnDataChange() {
+      hasPendingChanges = true;
+      
+      // Hvis Supabase er offline OG vi har nådd max auto-retries
+      if (!isSupabaseOnline && autoRetryAttempt >= MAX_AUTO_RETRIES) {
+        console.log('🔄 Ny endring detektert - prøver Supabase igjen...');
+        
+        // Test tilkobling umiddelbart ved brukerhandling
+        const success = await testSupabaseConnection();
+        
+        if (!success) {
+          // Start ny retry-syklus (resetter IKKE autoRetryAttempt)
+          console.log('⚠️ Fortsatt offline - data lagret lokalt');
+          console.log('💡 Prøv å refresh siden når internett er tilbake');
+        }
+      }
+    }
+
+    // Sync localStorage data to Supabase when connection restored
+    async function syncLocalDataToSupabase() {
+      const keys = ['egenomsorgsActivities', 'resepturActivities', 'arbeidskravCompleted', 
+                    'continuousActivities', 'apokusCourses', 'vitusapotekOpplaering', 'ganttCompletedTasks'];
+      
+      console.log('📤 Synkroniserer lokal data til Supabase...');
+      let syncedCount = 0;
+      
+      for (const key of keys) {
+        const localData = localStorage.getItem(key);
+        if (localData) {
+          try {
+            const parsed = JSON.parse(localData);
+            await supabaseClient
+              .from('praksisplan_data')
+              .upsert({
+                key: key,
+                data: parsed,
+                updated_at: new Date().toISOString()
+              }, { onConflict: 'key' });
+            syncedCount++;
+          } catch (error) {
+            console.error(`Kunne ikke synkronisere ${key}:`, error);
+          }
+        }
+      }
+      
+      if (syncedCount > 0) {
+        console.log(`✅ Synkroniserte ${syncedCount} datasett til Supabase`);
+        hasPendingChanges = false;
+        // Reload to show updated data
+        setTimeout(() => window.location.reload(), 1000);
+      }
+    }
+
+    // Listen for storage changes (når data endres i andre filer)
+    window.addEventListener('storage', (e) => {
+      if (e.key && ['egenomsorgsActivities', 'resepturActivities', 'arbeidskravCompleted', 
+                    'continuousActivities', 'apokusCourses', 'vitusapotekOpplaering', 'ganttCompletedTasks'].includes(e.key)) {
+        retryOnDataChange();
+      }
+    });
+
+    // Expose retry function globally for other pages to call
+    window.triggerSupabaseRetry = retryOnDataChange;
+
+    // Initial connection test
+    testSupabaseConnection();
+    
+
+    // Countdown Calculator - OSCE Eksamen
+    function updateCountdown() {
+      const examDate = new Date('2026-06-17T09:00:00');
+      const now = new Date();
+      const diff = examDate - now;
+      const daysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
+      
+      const el = document.getElementById('days-left');
+      console.log('Countdown update:', { daysLeft, elementFound: !!el });
+      
+      if (el) {
+        el.textContent = daysLeft > 0 ? daysLeft : 0;
+        
+        // Endre farge basert på tid igjen
+        const widget = document.querySelector('.countdown-widget');
+        if (widget && daysLeft > 0) {
+          if (daysLeft <= 7) {
+            widget.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+          } else if (daysLeft <= 30) {
+            widget.style.background = 'linear-gradient(135deg, #f59e0b, #ef4444)';
+          } else {
+            widget.style.background = 'linear-gradient(135deg, #10b981, #14b8a6)';
+          }
+        }
+      }
+    }
+
+    // Update countdown when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', updateCountdown);
+    } else {
+      updateCountdown();
+    }
+    
+    // Update every hour
+    setInterval(updateCountdown, 3600000);
+
+    // Toast Notification System
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      
+      const icon = type === 'success' ? '✓' : '⚠';
+      toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
+      toast.className = 'toast' + (type === 'error' ? ' error' : '');
+      
+      setTimeout(() => toast.classList.add('show'), 100);
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    console.log('🚀 Supabase initialisert med smart auto-retry');
+    console.log(`📊 Max automatiske forsøk: ${MAX_AUTO_RETRIES} per session`);
+    console.log('💡 Ved endringer etter max forsøk: Prøver igjen umiddelbart');
+
+    // ===================== DARK MODE =====================
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      
+      // Oppdater ikon og tekst
+      const icon = document.getElementById('theme-icon');
+      const text = document.getElementById('theme-text');
+      if (isDark) {
+        icon.textContent = '☀️';
+        text.textContent = 'Light Mode';
+      } else {
+        icon.textContent = '🌙';
+        text.textContent = 'Dark Mode';
+      }
+      
+      // Lagre preferanse
+      localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+    }
+
+    // Last inn preferanse ved oppstart
+    window.addEventListener('DOMContentLoaded', () => {
+      const darkModePreference = localStorage.getItem('darkMode');
+      if (darkModePreference === 'enabled') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('theme-icon').textContent = '☀️';
+      }
+    });
+  </script>
+
+  <!-- Canvas Confetti Library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+</head>
+<body>
+
+  <!-- SVG Icon Library -->
+  <svg style="display: none;">
+    <defs>
+      <!-- Pharmacy Icon -->
+      <symbol id="icon-pharmacy" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 6h-4v4h-4v-4H6V7h4V3h4v4h4v2z"/>
+      </symbol>
+      
+      <!-- Pill Icon -->
+      <symbol id="icon-pill" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M4.22 11.29l7.07-7.07c.78-.78 2.05-.78 2.83 0l4.95 4.95c.78.78.78 2.05 0 2.83l-7.07 7.07c-.78.78-2.05.78-2.83 0L4.22 14.12c-.78-.78-.78-2.05 0-2.83zM5.64 12.71l4.95 4.95 7.07-7.07-4.95-4.95-7.07 7.07z"/>
+        <path fill="currentColor" d="M8.46 14.85l5.66-5.66 1.41 1.41-5.66 5.66z"/>
+      </symbol>
+      
+      <!-- Book Icon -->
+      <symbol id="icon-book" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>
+      </symbol>
+      
+      <!-- Calendar Icon -->
+      <symbol id="icon-calendar" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/>
+      </symbol>
+      
+      <!-- Trophy Icon -->
+      <symbol id="icon-trophy" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+      </symbol>
+      
+      <!-- Check Circle Icon -->
+      <symbol id="icon-check-circle" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+      </symbol>
+      
+      <!-- Star Icon -->
+      <symbol id="icon-star" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    const modules = [
+      {
+        id: 'del1',
+        title: 'Del 1: Egenomsorg',
+        icon: '🏥',
+        description: 'Reseptfrie legemidler, rådgivning og egenomsorg. 32 aktiviteter fordelt på 8 perioder.',
+        totalItems: 32,
+        file: 'del1_egenomsorg_oppdatert.html',
+        storageKey: 'egenomsorgsActivities'
+      },
+      {
+        id: 'del2',
+        title: 'Del 2: Reseptur',
+        icon: '💊',
+        description: 'Reseptpliktige legemidler og farmakoterapi. 41 aktiviteter fordelt på 8 perioder.',
+        totalItems: 41,
+        file: 'del2_reseptur.html',
+        storageKey: 'resepturActivities'
+      },
+      {
+        id: 'del3',
+        title: 'Del 3: Arbeidskrav',
+        icon: '📝',
+        description: '7 obligatoriske arbeidskrav og 2 evalueringer som må være godkjent for eksamen.',
+        totalItems: 9,
+        file: 'del3_arbeidskrav.html',
+        storageKey: null // Uses different storage structure
+      },
+      {
+        id: 'del4',
+        title: 'Del 4: Kontinuerlige aktiviteter',
+        icon: '📊',
+        description: '13 aktiviteter som skal gjennomføres løpende gjennom hele praksisperioden.',
+        totalItems: 13,
+        file: 'del4_kontinuerlige_aktiviteter.html',
+        storageKey: 'continuousActivities'
+      },
+      {
+        id: 'del5',
+        title: 'Del 5: Apokus',
+        icon: '🎓',
+        description: '78 e-læringskurs organisert tematisk etter de 8 periodene i praksisplanen.',
+        totalItems: 78,
+        file: 'del5_apokus.html',
+        storageKey: 'apokusCourses'
+      },
+      {
+        id: 'del6',
+        title: 'Del 6: Vitusapotek Opplæring',
+        icon: '🏪',
+        description: 'Opplæringsplan med EQS-prosedyrer og funksjonsansvar. 44 elementer (34 EQS + 10 funksjonsansvar).',
+        totalItems: 44,
+        file: 'del6_vitusapotek_opplaering.html',
+        storageKey: 'vitusapotekOpplaering'
+      },
+      {
+        id: 'gantt',
+        title: 'Gantt-diagram',
+        icon: '📅',
+        description: 'Visuell tidslinje over alle aktiviteter og arbeidskrav gjennom praksisperioden.',
+        totalItems: 37,
+        file: 'gantt_apotekpraksis.html',
+        storageKey: 'ganttCompletedTasks'
+      }
+    ];
+
+    function Dashboard() {
+      const [moduleProgress, setModuleProgress] = useState({});
+      const [loading, setLoading] = useState(true);
+
+      // Check for milestones whenever progress updates
+      React.useEffect(() => {
+        if (!loading && Object.keys(moduleProgress).length > 0) {
+          const totalCompleted = overallStats.completedItems;
+          const totalItems = overallStats.totalItems;
+          if (totalCompleted > 0 && totalItems > 0) {
+            checkMilestones(totalCompleted, totalItems);
+          }
+        }
+      }, [moduleProgress, loading]);
+
+
+      // Load progress from Supabase (with localStorage fallback)
+      React.useEffect(() => {
+        async function loadProgress() {
+          const progress = {};
+          
+          for (const module of modules) {
+            let completed = 0;
+            
+            // Try Supabase first
+            try {
+              const storageKey = module.storageKey || (module.id === 'del3' ? 'arbeidskravCompleted' : null);
+              
+              if (storageKey) {
+                const { data, error } = await supabaseClient
+                  .from('praksisplan_data')
+                  .select('data')
+                  .eq('key', storageKey)
+                  .single();
+
+                if (data && data.data) {
+                  const parsed = data.data;
+                  
+                  // Del 1 & Del 2: Array of "periodId-activityIndex" strings
+                  if (module.id === 'del1' || module.id === 'del2') {
+                    completed = Array.isArray(parsed) ? parsed.length : 0;
+                  }
+                  // Del 3: Array of task IDs
+                  else if (module.id === 'del3') {
+                    completed = Array.isArray(parsed) ? parsed.length : 0;
+                  }
+                  // Del 4: Array of activities with count
+                  else if (module.id === 'del4') {
+                    completed = Array.isArray(parsed) ? parsed.filter(item => item.count > 0).length : 0;
+                  }
+                  // Del 5 & Gantt: Array of IDs
+                  else if (module.id === 'del5' || module.id === 'gantt') {
+                    completed = Array.isArray(parsed) ? parsed.length : 0;
+                  }
+                  // Del 6: Object with eqs and funksjon arrays
+                  else if (module.id === 'del6') {
+                    const eqsCount = Array.isArray(parsed.eqs) ? parsed.eqs.length : 0;
+                    const funksjonCount = Array.isArray(parsed.funksjon) ? parsed.funksjon.length : 0;
+                    completed = eqsCount + funksjonCount;
+                  }
+                }
+              }
+            } catch (error) {
+              console.log(`Supabase: Ingen data for ${module.id}, bruker localStorage fallback`);
+              
+              // Fallback to localStorage
+              const storageKey = module.storageKey || (module.id === 'del3' ? 'arbeidskravCompleted' : null);
+              if (storageKey) {
+                const localData = localStorage.getItem(storageKey);
+                if (localData) {
+                  try {
+                    const parsed = JSON.parse(localData);
+                    
+                    if (module.id === 'del1' || module.id === 'del2') {
+                      completed = parsed.length;
+                    } else if (module.id === 'del3') {
+                      completed = parsed.length;
+                    } else if (module.id === 'del4') {
+                      completed = parsed.filter(item => item.count > 0).length;
+                    } else if (module.id === 'del5' || module.id === 'gantt') {
+                      completed = parsed.length;
+                    } else if (module.id === 'del6') {
+                      const eqsCount = Array.isArray(parsed.eqs) ? parsed.eqs.length : 0;
+                      const funksjonCount = Array.isArray(parsed.funksjon) ? parsed.funksjon.length : 0;
+                      completed = eqsCount + funksjonCount;
+                    }
+                  } catch (e) {
+                    console.error(`Error parsing localStorage for ${module.id}:`, e);
+                  }
+                }
+              }
+            }
+            
+            progress[module.id] = {
+              completed,
+              total: module.totalItems,
+              percentage: Math.round((completed / module.totalItems) * 100)
+            };
+          }
+          
+          setModuleProgress(progress);
+          setLoading(false);
+          
+          // Export for AI insights
+          window.currentModuleProgress = progress;
+          window.currentOverallStats = overallStats;
+        }
+        
+        loadProgress();
+      }, []);
+
+      // Subscribe to realtime changes
+      React.useEffect(() => {
+        const channel = supabaseClient
+          .channel('praksisplan_changes')
+          .on('postgres_changes', 
+            { event: '*', schema: 'public', table: 'praksisplan_data' },
+            () => {
+              console.log('🔄 Data oppdatert - refresher dashboard...');
+              // Reload progress when data changes
+              window.location.reload();
+            }
+          )
+          .subscribe();
+
+        return () => {
+          supabaseClient.removeChannel(channel);
+        };
+      }, []);
+
+      const overallStats = useMemo(() => {
+        const totalItems = modules.reduce((sum, m) => sum + m.totalItems, 0);
+        const completedItems = Object.values(moduleProgress).reduce((sum, p) => sum + (p.completed || 0), 0);
+        const overallPercentage = Math.round((completedItems / totalItems) * 100);
+        
+        return {
+          totalItems,
+          completedItems,
+          overallPercentage,
+          modulesStarted: Object.values(moduleProgress).filter(p => p.completed > 0).length
+        };
+      }, [moduleProgress]);
+
+      return (
+        <>
+          <nav className="top-nav">
+            <div className="nav-container">
+              <div className="nav-brand">🏥 Muhammad Asif - Praksisplan Apotekpraksis</div>
+              <div className="nav-links">
+                <a href="index.html" className="nav-link active">📊 Oversikt</a>
+                <a href="del1_egenomsorg_oppdatert.html" className="nav-link">🏥 Del 1</a>
+                <a href="del2_reseptur.html" className="nav-link">💊 Del 2</a>
+                <a href="del3_arbeidskrav.html" className="nav-link">📝 Del 3</a>
+                <a href="del4_kontinuerlige_aktiviteter.html" className="nav-link">📊 Del 4</a>
+                <a href="del5_apokus.html" className="nav-link">🎓 Del 5</a>
+                <a href="del6_vitusapotek_opplaering.html" className="nav-link">🏪 Del 6</a>
+                <a href="gantt_apotekpraksis.html" className="nav-link">📅 Gantt</a>
+              </div>
+            </div>
+          </nav>
+
+        {loading ? (
+          <div className="container" style={{ textAlign: 'center', paddingTop: '4rem' }}>
+            <h2 style={{ color: 'var(--primary)' }}>🚀 Laster data fra Supabase...</h2>
+          </div>
+        ) : (
+        <div className="container">
+          <div className="hero-header">
+            <div className="hero-content">
+              <h1>🏥 Praksisplan Apotekpraksis</h1>
+              <p className="hero-subtitle">FAR-2505 & FAR-6306 • Vår 2026 • Uke 9-24</p>
+              
+              <div className="hero-dashboard">
+                {/* Left: Progress Ring */}
+                <div className="hero-ring">
+                  <svg width="180" height="180" viewBox="0 0 180 180">
+                    <defs>
+                      <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style={{stopColor: '#10b981'}} />
+                        <stop offset="100%" style={{stopColor: '#06b6d4'}} />
+                      </linearGradient>
+                    </defs>
+                    <circle
+                      cx="90" cy="90" r="75"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.1)"
+                      strokeWidth="16"
+                    />
+                    <circle
+                      cx="90" cy="90" r="75"
+                      fill="none"
+                      stroke="url(#ring-grad)"
+                      strokeWidth="16"
+                      strokeLinecap="round"
+                      strokeDasharray={2 * Math.PI * 75}
+                      strokeDashoffset={2 * Math.PI * 75 * (1 - overallStats.overallPercentage / 100)}
+                      transform="rotate(-90 90 90)"
+                      style={{transition: 'stroke-dashoffset 1s ease'}}
+                    />
+                  </svg>
+                  <div className="hero-ring-text">
+                    <div className="hero-ring-percent">{overallStats.overallPercentage}%</div>
+                    <div className="hero-ring-label">TOTAL</div>
+                  </div>
+                </div>
+
+                {/* Center: Progress Bars + Stats Cards */}
+                <div className="hero-right">
+                  {/* Progress Bars */}
+                  <div className="hero-bars">
+                    <div className="hero-bar-row">
+                      <span className="bar-label">Del 1</span>
+                      <div className="bar-track">
+                        <div className="hero-bar" style={{background: 'linear-gradient(90deg, #06b6d4, #3b82f6)', width: `${moduleProgress.del1?.percentage || 0}%`}}></div>
+                      </div>
+                      <span className="bar-percent">{moduleProgress.del1?.percentage || 0}%</span>
+                    </div>
+                    <div className="hero-bar-row">
+                      <span className="bar-label">Del 2</span>
+                      <div className="bar-track">
+                        <div className="hero-bar" style={{background: 'linear-gradient(90deg, #a855f7, #ec4899)', width: `${moduleProgress.del2?.percentage || 0}%`}}></div>
+                      </div>
+                      <span className="bar-percent">{moduleProgress.del2?.percentage || 0}%</span>
+                    </div>
+                    <div className="hero-bar-row">
+                      <span className="bar-label">Del 3</span>
+                      <div className="bar-track">
+                        <div className="hero-bar" style={{background: 'linear-gradient(90deg, #10b981, #14b8a6)', width: `${moduleProgress.del3?.percentage || 0}%`}}></div>
+                      </div>
+                      <span className="bar-percent">{moduleProgress.del3?.percentage || 0}%</span>
+                    </div>
+                    <div className="hero-bar-row">
+                      <span className="bar-label">Del 4</span>
+                      <div className="bar-track">
+                        <div className="hero-bar" style={{background: 'linear-gradient(90deg, #f59e0b, #ef4444)', width: `${moduleProgress.del4?.percentage || 0}%`}}></div>
+                      </div>
+                      <span className="bar-percent">{moduleProgress.del4?.percentage || 0}%</span>
+                    </div>
+                    <div className="hero-bar-row">
+                      <span className="bar-label">Del 5</span>
+                      <div className="bar-track">
+                        <div className="hero-bar" style={{background: 'linear-gradient(90deg, #84cc16, #22c55e)', width: `${moduleProgress.del5?.percentage || 0}%`}}></div>
+                      </div>
+                      <span className="bar-percent">{moduleProgress.del5?.percentage || 0}%</span>
+                    </div>
+                    <div className="hero-bar-row">
+                      <span className="bar-label">Del 6</span>
+                      <div className="bar-track">
+                        <div className="hero-bar" style={{background: 'linear-gradient(90deg, #8b5cf6, #6366f1)', width: `${moduleProgress.del6?.percentage || 0}%`}}></div>
+                      </div>
+                      <span className="bar-percent">{moduleProgress.del6?.percentage || 0}%</span>
+                    </div>
+                    <div className="hero-bar-row">
+                      <span className="bar-label">Gantt</span>
+                      <div className="bar-track">
+                        <div className="hero-bar" style={{background: 'linear-gradient(90deg, #f43f5e, #e11d48)', width: `${moduleProgress.gantt?.percentage || 0}%`}}></div>
+                      </div>
+                      <span className="bar-percent">{moduleProgress.gantt?.percentage || 0}%</span>
+                    </div>
+                  </div>
+
+                  {/* Stats Cards - 4x1 Grid */}
+                  <div className="hero-cards">
+                    <div className="hero-card">
+                      <div className="hero-card-value">{overallStats.completedItems}</div>
+                      <div className="hero-card-label">FULLFØRT</div>
+                    </div>
+                    <div className="hero-card">
+                      <div className="hero-card-value">{overallStats.totalItems}</div>
+                      <div className="hero-card-label">TOTALT</div>
+                    </div>
+                    <div className="hero-card">
+                      <div className="hero-card-value">{overallStats.overallPercentage}%</div>
+                      <div className="hero-card-label">FRAMGANG</div>
+                    </div>
+                    <div className="hero-card">
+                      <div className="hero-card-value">{overallStats.modulesStarted}/7</div>
+                      <div className="hero-card-label">DELER STARTET</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="overall-progress">
+            <div className="progress-title">📈 Total framgang</div>
+            <div className="overall-progress-bar">
+              <div 
+                className="overall-progress-fill" 
+                style={{ width: `${overallStats.overallPercentage}%` }}
+              />
+            </div>
+            <div className="progress-percentage">
+              {overallStats.completedItems} / {overallStats.totalItems} elementer fullført
+            </div>
+          </div>
+
+          <div className="modules-grid">
+            {modules.map(module => {
+              const progress = moduleProgress[module.id] || { completed: 0, total: module.totalItems, percentage: 0 };
+              
+              return (
+                <div key={module.id} className={`module-card ${module.id}`}>
+                  <div className="module-header">
+                    <div className="module-icon">{module.icon}</div>
+                    <div className="module-badge">{module.totalItems} elementer</div>
+                  </div>
+                  
+                  <h2 className="module-title">{module.title}</h2>
+                  <p className="module-description">{module.description}</p>
+                  
+                  <div className="module-progress">
+                    <div className="module-progress-bar">
+                      <div 
+                        className="module-progress-fill" 
+                        style={{ width: `${progress.percentage}%` }}
+                      />
+                    </div>
+                    <div className="module-stats">
+                      <span>{progress.completed} / {progress.total} fullført</span>
+                      <span>{progress.percentage}%</span>
+                    </div>
+                  </div>
+                  
+                  <a href={module.file} className="module-link" target="_blank" rel="noopener noreferrer">
+                    Åpne {module.title} →
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="quick-links">
+            <div className="quick-links-title">
+              🔗 Hurtiglenker
+            </div>
+            <div className="links-grid">
+              <a href="del1_egenomsorg_oppdatert.html" className="quick-link-btn" target="_blank" rel="noopener noreferrer">
+                🏥 Egenomsorg
+              </a>
+              <a href="del2_reseptur.html" className="quick-link-btn" target="_blank" rel="noopener noreferrer">
+                💊 Reseptur
+              </a>
+              <a href="del3_arbeidskrav.html" className="quick-link-btn" target="_blank" rel="noopener noreferrer">
+                📝 Arbeidskrav
+              </a>
+              <a href="del4_kontinuerlige_aktiviteter.html" className="quick-link-btn" target="_blank" rel="noopener noreferrer">
+                📊 Kontinuerlige
+              </a>
+              <a href="del5_apokus.html" className="quick-link-btn" target="_blank" rel="noopener noreferrer">
+                🎓 Apokus
+              </a>
+              <a href="gantt_apotekpraksis.html" className="quick-link-btn" target="_blank" rel="noopener noreferrer">
+                📅 Gantt-diagram
+              </a>
+            </div>
+          </div>
+
+          <div className="timeline">
+            <div className="timeline-title">📅 Praksisperioder</div>
+            <div className="timeline-periods">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map(period => (
+                <div key={period} className="period-block">
+                  <div className="period-number">P{period}</div>
+                  <div className="period-weeks">
+                    Uke {period * 2 + 7}-{period * 2 + 8}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        )}
+        </>
+      );
+    }
+
+    ReactDOM.render(<Dashboard />, document.getElementById('root'));
+
+    // ===================== AI-POWERED INSIGHTS =====================
+    const aiInsights = {
+      analyzeProgress: function(moduleProgress, overallStats) {
+        const insights = [];
+        
+        // 1. Balance Analysis
+        const percentages = Object.values(moduleProgress).map(m => m.percentage || 0);
+        const avg = percentages.reduce((a, b) => a + b, 0) / percentages.length;
+        const variance = percentages.reduce((sum, p) => sum + Math.pow(p - avg, 2), 0) / percentages.length;
+        
+        if (variance > 400) { // High variance
+          const lowest = Object.entries(moduleProgress)
+            .sort((a, b) => (a[1].percentage || 0) - (b[1].percentage || 0))[0];
+          const highest = Object.entries(moduleProgress)
+            .sort((a, b) => (b[1].percentage || 0) - (a[1].percentage || 0))[0];
+          
+          insights.push({
+            type: 'balance',
+            icon: '⚖️',
+            priority: 'high',
+            title: 'Ubalansert fremgang',
+            message: `${lowest[0]} er bare ${lowest[1].percentage || 0}% fullført, mens ${highest[0]} er ${highest[1].percentage || 0}%. Fokuser på ${lowest[0]} for bedre balanse!`
+          });
+        }
+        
+        // 2. Pace Analysis
+        const completionLog = JSON.parse(localStorage.getItem('completionLog') || '[]');
+        if (completionLog.length >= 5) {
+          const last7Days = completionLog.filter(item => {
+            const date = new Date(item.timestamp);
+            const weekAgo = new Date();
+            weekAgo.setDate(weekAgo.getDate() - 7);
+            return date > weekAgo;
+          });
+          
+          const pace = last7Days.length / 7;
+          const remaining = overallStats.totalItems - overallStats.completedItems;
+          const daysToComplete = pace > 0 ? Math.ceil(remaining / pace) : 999;
+          
+          const examDate = new Date('2026-06-17');
+          const today = new Date();
+          const daysToExam = Math.ceil((examDate - today) / (1000 * 60 * 60 * 24));
+          
+          if (daysToComplete <= daysToExam) {
+            insights.push({
+              type: 'pace',
+              icon: '🎯',
+              priority: 'low',
+              title: 'Du er på riktig spor!',
+              message: `Med ${pace.toFixed(1)} oppgaver/dag når du 100% om ${daysToComplete} dager, akkurat til OSCE eksamen! Fortsett sånn! 💪`
+            });
+          } else {
+            const neededPace = (remaining / daysToExam).toFixed(1);
+            insights.push({
+              type: 'pace',
+              icon: '⚠️',
+              priority: 'high',
+              title: 'Øk tempoet!',
+              message: `Du må øke fra ${pace.toFixed(1)} til ${neededPace} oppgaver/dag for å bli ferdig til eksamen. Du klarer dette! 💪`
+            });
+          }
+        }
+        
+        // 3. Streak Motivation
+        const streak = this.calculateStreak(completionLog);
+        if (streak >= 7) {
+          insights.push({
+            type: 'streak',
+            icon: '🔥',
+            priority: 'low',
+            title: `${streak} dagers streak!`,
+            message: `Fantastisk! Du har jobbet ${streak} dager på rad. Hold momentumet! 🚀`
+          });
+        } else if (streak === 0) {
+          insights.push({
+            type: 'streak',
+            icon: '💡',
+            priority: 'medium',
+            title: 'Start en streak i dag!',
+            message: `Fullfør bare én oppgave i dag for å starte en streak. Konsistens er nøkkelen! 📈`
+          });
+        }
+        
+        // 4. Priority Recommendations
+        const criticalModules = Object.entries(moduleProgress)
+          .filter(([key, val]) => key === 'del3' || key === 'del4')
+          .filter(([key, val]) => (val.percentage || 0) < 50);
+        
+        if (criticalModules.length > 0) {
+          insights.push({
+            type: 'priority',
+            icon: '📌',
+            priority: 'high',
+            title: 'Prioriter disse!',
+            message: `${criticalModules.map(([k]) => k).join(' og ')} MÅ være ferdig før eksamen. Start med disse først! ⚡`
+          });
+        }
+        
+        return insights;
+      },
+      
+      calculateStreak: function(log) {
+        if (log.length === 0) return 0;
+        
+        const today = new Date().setHours(0,0,0,0);
+        let streak = 0;
+        let currentDate = today;
+        
+        while (true) {
+          const hasActivity = log.some(item => {
+            const itemDate = new Date(item.timestamp).setHours(0,0,0,0);
+            return itemDate === currentDate;
+          });
+          
+          if (!hasActivity) break;
+          streak++;
+          currentDate -= 24 * 60 * 60 * 1000;
+        }
+        
+        return streak;
+      }
+    };
+
+    // Add insights to page after render
+    setTimeout(() => {
+      const rootEl = document.getElementById('root');
+      if (rootEl && window.currentModuleProgress && window.currentOverallStats) {
+        const insights = aiInsights.analyzeProgress(
+          window.currentModuleProgress, 
+          window.currentOverallStats
+        );
+        
+        if (insights.length > 0) {
+          displayInsights(insights);
+        }
+      }
+    }, 2000);
+
+    function displayInsights(insights) {
+      const container = document.querySelector('.container');
+      if (!container) return;
+      
+      const insightsHTML = `
+        <div style="margin: 2rem 0;">
+          <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; color: var(--text);">
+            🤖 AI Insights
+          </h2>
+          <div style="display: grid; gap: 1rem;">
+            ${insights.map(insight => `
+              <div style="
+                background: ${insight.priority === 'high' ? 'linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05))' : 
+                            insight.priority === 'medium' ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05))' :
+                            'linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05))'};
+                border: 2px solid ${insight.priority === 'high' ? '#ef4444' : insight.priority === 'medium' ? '#f59e0b' : '#10b981'};
+                border-radius: 12px;
+                padding: 1.5rem;
+                display: flex;
+                gap: 1rem;
+                align-items: flex-start;
+              ">
+                <div style="font-size: 2rem; line-height: 1;">${insight.icon}</div>
+                <div style="flex: 1;">
+                  <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text);">
+                    ${insight.title}
+                  </div>
+                  <div style="color: var(--text-muted); line-height: 1.5;">
+                    ${insight.message}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      
+      const searchContainer = container.querySelector('.search-container');
+      if (searchContainer) {
+        searchContainer.insertAdjacentHTML('afterend', insightsHTML);
+      }
+    }
+
+    // ===================== CONFETTI MILESTONE TRACKING =====================
+    function checkMilestoneAndCelebrate(percentage) {
+      const milestones = [25, 50, 75, 100];
+      const lastMilestone = parseInt(localStorage.getItem('lastMilestone') || '0');
+      
+      const newMilestone = milestones.find(m => 
+        percentage >= m && m > lastMilestone
+      );
+      
+      if (newMilestone) {
+        // Trigger confetti!
+        confetti({
+          particleCount: 150,
+          spread: 100,
+          origin: { y: 0.6 },
+          colors: ['#10b981', '#14b8a6', '#06b6d4', '#a855f7', '#ec4899', '#f59e0b']
+        });
+        
+        // Show toast
+        const messages = {
+          25: '🎉 25% fullført! Fortsett sånn!',
+          50: '🎊 Halvveis der! Fantastisk jobb!',
+          75: '🌟 75% fullført! Nesten i mål!',
+          100: '🏆 GRATULERER! Du har fullført ALT! 🎉'
+        };
+        
+        setTimeout(() => {
+          showToast(messages[newMilestone], 'success');
+        }, 500);
+        
+        // Save milestone
+        localStorage.setItem('lastMilestone', newMilestone);
+        
+        // Extra confetti for 100%
+        if (newMilestone === 100) {
+          setTimeout(() => {
+            confetti({
+              particleCount: 200,
+              spread: 120,
+              origin: { y: 0.5 }
+            });
+          }, 300);
+          setTimeout(() => {
+            confetti({
+              particleCount: 200,
+              spread: 120,
+              origin: { y: 0.5 }
+            });
+          }, 600);
+        }
+      }
+    }
+
+    // Check milestone on load
+    setTimeout(() => {
+      const rootEl = document.getElementById('root');
+      if (rootEl) {
+        const percentageEl = rootEl.querySelector('.ring-percent');
+        if (percentageEl) {
+          const percentage = parseInt(percentageEl.textContent);
+          checkMilestoneAndCelebrate(percentage);
+        }
+      }
+    }, 1500);
+  </script>
+
+
+
+  <!-- Dark Mode Toggle - Footer Right -->
+  <button class="theme-toggle" id="theme-toggle" onclick="toggleDarkMode()" aria-label="Toggle dark mode">
+    <span class="theme-toggle-icon" id="theme-icon">🌙</span>
+  </button>
+
+  <!-- Countdown til Eksamen -->
+  <div class="countdown-widget">
+    <div class="countdown-label">TIL OSCE EKSAMEN</div>
+    <div class="countdown-number" id="days-left">--</div>
+    <div class="countdown-text">dager igjen</div>
+    <div class="countdown-date">17. juni 2026</div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Sticky Footer -->
+  <div class="sticky-footer">
+    <div class="footer-left">
+      <img src="Vitusapotek-logo.jpg" alt="Vitusapotek" class="vitusapotek-logo" onerror="this.style.display='none'">
+      <span class="footer-text">📍 Vitusapotek Stovner</span>
+    </div>
+  </div>
+<script>
+    // ===================== CONFETTI & CELEBRATIONS =====================
+    
+    // Trigger confetti
+    function fireConfetti(type = 'default') {
+      const configs = {
+        default: {
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 }
+        },
+        milestone: {
+          particleCount: 150,
+          spread: 100,
+          origin: { y: 0.5 },
+          colors: ['#10b981', '#14b8a6', '#06b6d4', '#3b82f6']
+        },
+        complete: {
+          particleCount: 200,
+          spread: 120,
+          origin: { y: 0.4 },
+          colors: ['#10b981', '#14b8a6', '#06b6d4', '#f59e0b', '#ef4444']
+        }
+      };
+      
+      const config = configs[type] || configs.default;
+      confetti(config);
+      
+      // Side bursts for big celebrations
+      if (type === 'complete') {
+        setTimeout(() => {
+          confetti({ ...config, origin: { x: 0, y: 0.6 } });
+          confetti({ ...config, origin: { x: 1, y: 0.6 } });
+        }, 250);
+      }
+    }
+
+    // Check for milestones
+    function checkMilestones(completedCount, totalCount) {
+      const percentage = Math.round((completedCount / totalCount) * 100);
+      const milestones = [25, 50, 75, 100];
+      
+      milestones.forEach(milestone => {
+        const key = `milestone_${milestone}_shown`;
+        if (percentage >= milestone && !sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, 'true');
+          showCelebration(milestone);
+          
+          if (milestone === 100) {
+            fireConfetti('complete');
+          } else {
+            fireConfetti('milestone');
+          }
+        }
+      });
+    }
+
+    // Show celebration message
+    function showCelebration(milestone) {
+      const messages = {
+        25: '🎉 25% Fullført!',
+        50: '🚀 Halvveis der!',
+        75: '⭐ 75% Fullført!',
+        100: '🏆 GRATULERER! 100%!'
+      };
+      
+      const badge = document.createElement('div');
+      badge.className = 'celebration-badge';
+      badge.textContent = messages[milestone];
+      document.body.appendChild(badge);
+      
+      setTimeout(() => badge.classList.add('show'), 100);
+      
+      setTimeout(() => {
+        badge.classList.remove('show');
+        setTimeout(() => badge.remove(), 500);
+      }, 3000);
+    }
+
+    // Add ripple effect on click
+    function createRipple(event) {
+      const button = event.currentTarget;
+      const ripple = document.createElement('span');
+      const rect = button.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const x = event.clientX - rect.left - size / 2;
+      const y = event.clientY - rect.top - size / 2;
+      
+      ripple.className = 'ripple';
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = x + 'px';
+      ripple.style.top = y + 'px';
+      
+      button.style.position = 'relative';
+      button.style.overflow = 'hidden';
+      button.appendChild(ripple);
+      
+      setTimeout(() => ripple.remove(), 600);
+    }
+
+    // Apply to all clickable elements
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.activity-card, .eqs-item, .course-card, .task-card, .quick-link-btn, .module-link').forEach(el => {
+        el.addEventListener('click', createRipple);
+      });
+    });
+</script>
+</body>
+</html>
